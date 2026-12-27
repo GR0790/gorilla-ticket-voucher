@@ -184,7 +184,34 @@
             memberId: digits,
             profile: { name: name || undefined, mobileNumber: digits },
           },
-          function () {
+          function (error, user) {
+            // [에러 안전장치] 차단된 번호·잘못된 값 등으로 boot가 실패하면 여기서 멈춥니다(먹통 방지).
+            // 저장된 grpay_name·grpay_phone을 지우고, shutdown 후 안내를 띄우고
+            // 입력 모달(src/lib/consult.ts)을 다시 엽니다.
+            if (error || !user) {
+              if (typeof window.gorillaHandleBootError === "function") {
+                window.gorillaHandleBootError(error, user, true);
+              } else {
+                try {
+                  localStorage.removeItem("grpay_name");
+                  localStorage.removeItem("grpay_phone");
+                } catch (e) { /* 저장소 접근이 막힌 환경은 무시 */ }
+                try {
+                  ChannelIO("shutdown");
+                } catch (e) { /* noop */ }
+                try {
+                  alert(
+                    "상담 연결에 문제가 있어 저장된 정보를 다시 확인해야 합니다.\n성함과 연락처를 다시 입력해 주세요."
+                  );
+                } catch (e) { /* noop */ }
+              }
+              return;
+            }
+            // 정상 부트: 성공이 확인된 뒤에만 고객 정보를 저장하고 상담창을 엽니다.
+            try {
+              localStorage.setItem("grpay_name", name || "");
+              localStorage.setItem("grpay_phone", digits);
+            } catch (e) { /* 저장 실패가 상담 연결을 막지 않습니다. */ }
             ChannelIO("showMessenger");
           }
         );
