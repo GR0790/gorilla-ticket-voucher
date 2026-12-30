@@ -8,6 +8,33 @@
  */
 export const CHANNEL_PLUGIN_KEY = "b065b9cc-1f27-4780-a688-7d3e28d21b67";
 
+const MEMBER_HASH_ENDPOINT = "https://channeltalk-member-hash.benzman0790.workers.dev/";
+
+async function fetchMemberHash(memberId: string): Promise<string | null> {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 6000) : null;
+  try {
+    const res = await fetch(MEMBER_HASH_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ memberId }),
+      credentials: "omit",
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined,
+    });
+    if (!res.ok) throw new Error(`member hash ${res.status}`);
+    const data: unknown = await res.json();
+    const hash = (data as { memberHash?: unknown } | null)?.memberHash;
+    if (typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash)) throw new Error("invalid member hash");
+    return hash;
+  } catch (err) {
+    console.warn("memberHash fetch failed", err);
+    return null;
+  } finally {
+    if (timer) window.clearTimeout(timer);
+  }
+}
+
 /* Google Ads 전환 — 상담 정보 입력 후 '상담 시작하기' 클릭 시 발동 (gorilla-ticket 과 동일한 계정/액션) */
 const GOOGLE_ADS_SEND_TO = "AW-18305764899/-6hZCI6o8cwcEKOc75hE";
 
@@ -151,21 +178,28 @@ export function bootChannelAndShow(customer: Customer) {
   } catch {
     /* 아직 부트되지 않은 경우 무시 */
   }
-  ChannelIO(
-    "boot",
-    {
-      pluginKey: CHANNEL_PLUGIN_KEY,
-      hideChannelButtonOnBoot: true,
-      memberId: phone,
-      profile: { name: customer.name, mobileNumber: phone },
-    },
-    (error, user) => {
-      // [에러 안전장치] 부트 실패 → 저장값 정리·안내 후 입력 모달을 다시 엽니다.
-      if (handleBootProblem(error, user, true)) return;
-      saveCustomer(customer); // 정상 부트가 확인된 뒤에만 저장합니다.
-      ChannelIO("showMessenger");
-    },
-  );
+  void fetchMemberHash(phone).then((memberHash) => {
+    if (!memberHash) {
+      window.alert("상담 연결에 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+    ChannelIO(
+      "boot",
+      {
+        pluginKey: CHANNEL_PLUGIN_KEY,
+        hideChannelButtonOnBoot: true,
+        memberId: phone,
+        memberHash,
+        profile: { name: customer.name, mobileNumber: phone },
+      },
+      (error, user) => {
+        // [에러 안전장치] 부트 실패 → 저장값 정리·안내 후 입력 모달을 다시 엽니다.
+        if (handleBootProblem(error, user, true)) return;
+        saveCustomer(customer); // 정상 부트가 확인된 뒤에만 저장합니다.
+        ChannelIO("showMessenger");
+      },
+    );
+  });
 }
 
 export function subscribeConsultModal(fn: Listener) {

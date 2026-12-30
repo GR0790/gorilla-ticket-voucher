@@ -163,8 +163,36 @@
       /* 고객 식별: 이름 + 휴대폰 번호로 memberId를 만들어 채널톡에 전달합니다.
          gorilla-ticket / gongryong-pay 와 동일한 저장 키(grpay_name, grpay_phone)와
          memberId(숫자만) · profile({name, mobileNumber}) 포맷을 사용합니다. */
+      var MEMBER_HASH_ENDPOINT = "https://channeltalk-member-hash.benzman0790.workers.dev/";
+      var memberHashBootSeq = 0;
+      function fetchMemberHash(memberId) {
+        var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+        return fetch(MEMBER_HASH_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ memberId: String(memberId) }),
+          credentials: "omit",
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined,
+        }).then(function (res) {
+          if (!res.ok) { throw new Error("member hash " + res.status); }
+          return res.json();
+        }).then(function (data) {
+          if (!data || typeof data.memberHash !== "string" || !/^[0-9a-f]{64}$/.test(data.memberHash)) { throw new Error("invalid member hash"); }
+          return data.memberHash;
+        }).catch(function (err) {
+          try { console.warn("memberHash fetch failed", err); } catch (e) {}
+          return null;
+        }).then(function (hash) {
+          if (timer) { clearTimeout(timer); }
+          return hash;
+        });
+      }
+
       window.bootChannelAndShow = function (name, phone) {
         var digits = String(phone || "").replace(/[^0-9]/g, "");
+        var seq = ++memberHashBootSeq;
         if (!digits) {
           try {
             ChannelIO("showMessenger");
@@ -176,15 +204,22 @@
         try {
           ChannelIO("shutdown");
         } catch (e) {}
-        ChannelIO(
-          "boot",
-          {
-            pluginKey: CHANNEL_PLUGIN_KEY,
-            hideChannelButtonOnBoot: true,
-            memberId: digits,
-            profile: { name: name || undefined, mobileNumber: digits },
-          },
-          function (error, user) {
+        fetchMemberHash(digits).then(function (memberHash) {
+          if (seq !== memberHashBootSeq) { return; }
+          if (!memberHash) {
+            alert("상담 연결에 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.");
+            return;
+          }
+          ChannelIO(
+            "boot",
+            {
+              pluginKey: CHANNEL_PLUGIN_KEY,
+              hideChannelButtonOnBoot: true,
+              memberId: digits,
+              memberHash: memberHash,
+              profile: { name: name || undefined, mobileNumber: digits },
+            },
+            function (error, user) {
             // [에러 안전장치] 차단된 번호·잘못된 값 등으로 boot가 실패하면 여기서 멈춥니다(먹통 방지).
             // 저장된 grpay_name·grpay_phone을 지우고, shutdown 후 안내를 띄우고
             // 입력 모달(src/lib/consult.ts)을 다시 엽니다.
@@ -212,9 +247,10 @@
               localStorage.setItem("grpay_name", name || "");
               localStorage.setItem("grpay_phone", digits);
             } catch (e) { /* 저장 실패가 상담 연결을 막지 않습니다. */ }
-            ChannelIO("showMessenger");
-          }
-        );
+              ChannelIO("showMessenger");
+            }
+          );
+        });
       };
     </script>
   </body>
