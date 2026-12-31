@@ -10,7 +10,6 @@ const STATIC_PAGES = [
   '/',
   '/services/gift-card',
   '/services/micropayment',
-  '/services/credit-card',
   '/services/information-fee',
   '/how-to-use',
   '/faq',

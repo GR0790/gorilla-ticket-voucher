@@ -10,10 +10,10 @@ import { openConsult } from "../lib/consult";
 
 const heroValues = [
   {
-    value: "4",
+    value: "3",
     unit: "가지",
     label: "이용 안내",
-    note: "상품권 · 결제 · 게임재화",
+    note: "상품권 · 휴대폰 한도 · 콘텐츠이용료",
   },
   { value: "24", unit: "시간", label: "상담 접수", note: "채널톡 1:1" },
   { value: "1:1", unit: "", label: "담당자 확인", note: "조건을 먼저 안내" },
@@ -68,12 +68,12 @@ const scenes = [
     body: "통신사 한도와 이번 달 사용 금액을 확인하는 방법부터 안내합니다.",
   },
   {
-    title: "카드 할부로 구매를 검토할 때",
-    body: "할부 개월과 수수료를 포함한 총액을 먼저 정리해 드립니다.",
+    title: "콘텐츠이용료로 산 게임 재화가 남았을 때",
+    body: "스토어 계정과 아이템 종류, 환불 기준을 함께 확인한 뒤 매입 가능 여부를 안내합니다.",
   },
   {
-    title: "게임 재화 구매를 앞두고 있을 때",
-    body: "스토어 계정과 아이템 종류, 환불 기준을 함께 확인합니다.",
+    title: "정리할 것이 여러 가지일 때",
+    body: "상품권과 게임 재화를 한 번에 정리하는 순서를 안내합니다.",
   },
 ];
 
@@ -92,7 +92,7 @@ const homeFaq = [
   },
   {
     q: "결제나 정산 조건은 어디서 확인하나요?",
-    a: "조건은 상담에서 확인한 뒤 안내드립니다. 통신사·카드사·발행사의 정책에 따라 달라지므로, 사이트에서 금액을 미리 약속하지 않습니다.",
+    a: "조건은 상담에서 확인한 뒤 안내드립니다. 통신사·발행사 정책에 따라 달라지므로, 사이트에서 금액을 미리 약속하지 않습니다.",
   },
 ];
 
@@ -194,9 +194,8 @@ const HeroConsultTicket: React.FC = () => {
             <ul className="grid grid-cols-2 gap-y-2 text-[11.5px] text-white/70">
               {[
                 "상품권 매입",
-                "휴대폰 소액결제",
-                "신용카드 구매",
-                "정보이용료 게임재화",
+                "휴대폰 한도 상품권 구매",
+                "콘텐츠이용료 매입",
               ].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <span
@@ -274,12 +273,12 @@ const HeroSection: React.FC = () => (
             className="h-1.5 w-1.5 rounded-full bg-azure"
           />
           <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-ink-soft">
-            Voucher · Mobile · Card · Digital
+            Voucher · Mobile · Content
           </p>
         </div>
 
         <h1 className="display-hero mt-7 break-keep text-ink">
-          휴대폰 소액결제 · 정보이용료,
+          휴대폰 한도 · 콘텐츠이용료,
           <br />
           <span className="bg-gradient-to-r from-azure to-sky-deep bg-clip-text text-transparent">
             쉽고 빠르게 사용 가능합니다.
@@ -287,7 +286,7 @@ const HeroSection: React.FC = () => (
         </h1>
 
         <p className="lead mt-7 max-w-xl">
-          휴대폰 소액결제와 정보이용료 게임재화, 상품권 구매·매입까지. 결제 한도와
+          휴대폰 한도 상품권 구매와 콘텐츠이용료 매입, 상품권 구매·매입까지. 결제 한도와
           가능한 조건을 상담에서 먼저 확인해 안내합니다.
         </p>
 
@@ -387,11 +386,11 @@ const ServicesSection: React.FC = () => (
           eyebrow="What we guide"
           title={
             <>
-              네 가지 이용 안내.
+              세 가지 이용 안내.
               <br className="hidden md:block" /> 필요한 하나부터 확인합니다.
             </>
           }
-          lead="상품권 매입과 모바일 상품권 구매, 카드 결제, 정보이용료 게임재화. 각 방법마다 확인할 항목이 다릅니다."
+          lead="상품권 매입과 휴대폰 한도 상품권 구매, 콘텐츠이용료 매입. 각 방법마다 확인할 항목이 다릅니다."
         />
         <div className="hidden shrink-0 md:block">
           <ArrowLink to="/how-to-use/">전체 이용 절차 보기</ArrowLink>
@@ -615,8 +614,8 @@ const Home: React.FC = () => (
   <>
     <SEO
       title="상품권 매입·모바일 상품권 구매 절차 안내"
-      description="상품권 매입, 휴대폰 소액결제·신용카드 상품권 구매, 정보이용료 게임재화 구매까지. 확인 절차와 조건을 채널톡 1:1 상담으로 안내합니다."
-      keywords="상품권 매입,휴대폰 소액결제 상품권,신용카드 상품권 구매,정보이용료 게임재화,모바일 상품권,채널톡 상담"
+      description="상품권 매입, 휴대폰 한도 상품권 구매, 콘텐츠이용료 매입까지. 확인 절차와 조건을 채널톡 1:1 상담으로 안내합니다."
+      keywords="상품권 매입,휴대폰 한도 상품권 구매,콘텐츠이용료 매입,모바일 상품권,채널톡 상담"
       faqItems={homeFaq.map((f) => ({ question: f.q, answer: f.a }))}
     />
     <HeroSection />

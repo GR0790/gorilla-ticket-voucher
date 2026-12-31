@@ -17,14 +17,6 @@ const paths: Record<ServiceIconName, React.ReactNode> = {
       <path d="M9.4 12.4h5.2M9.4 16h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </>
   ),
-  card: (
-    <>
-      <rect x="2.6" y="5.4" width="18.8" height="13.2" rx="2.2" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M2.6 10h18.8" stroke="currentColor" strokeWidth="2.4" opacity="0.5" />
-      <path d="M6.2 15h3.4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M15.4 14.2a1.6 1.6 0 1 0 0 2.4 1.6 1.6 0 1 0 0-2.4Z" stroke="currentColor" strokeWidth="1" />
-    </>
-  ),
   game: (
     <>
       <path
