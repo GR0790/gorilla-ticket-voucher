@@ -225,7 +225,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <div>
               <Wordmark light />
               <p className="mt-6 max-w-xs text-[13px] leading-[1.9] text-white/55">
-                상품권 매입부터 휴대폰 한도 상품권 구매, 콘텐츠이용료 매입까지.
+                휴대폰 한도 상품권 구매와 정보,콘텐츠이용료 매입.
                 확인할 것을 먼저 정리해 안내하는 고릴라티켓입니다.
               </p>
             </div>
@@ -297,7 +297,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
           <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-8 text-[11.5px] leading-relaxed text-white/40 md:flex-row md:items-start md:justify-between">
             <p className="max-w-2xl">
-              고릴라티켓은 상품권과 디지털 이용권의 구매·매입 절차를 안내하는 사이트입니다. 실제 결제와
+              고릴라티켓은 휴대폰 한도 상품권 구매와 정보,콘텐츠이용료 매입 절차를 안내하는 사이트입니다. 실제 결제와
               정산 조건은 통신사·발행사의 약관과 정책을 따릅니다.
             </p>
             <p className="shrink-0">

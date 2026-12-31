@@ -8,7 +8,6 @@ const BASE_URL = 'https://xn--299a64rxvbk71bjne.net';
 // 블로그 외 고정 페이지 목록
 const STATIC_PAGES = [
   '/',
-  '/services/gift-card',
   '/services/micropayment',
   '/services/information-fee',
   '/how-to-use',
